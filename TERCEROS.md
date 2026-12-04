@@ -14,8 +14,8 @@ La única que **impone condiciones de uso** es QuestPDF; está detallada al fina
 
 | Paquete | Versión | Licencia | Notas |
 |---|---|---|---|
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Diagnostics | 11.3.6 | MIT | `Avalonia.Diagnostics` se excluye en Release |
-| Avalonia.Fonts.Inter | 11.3.6 | MIT (paquete) · **SIL OFL 1.1** (tipografía Inter) | Redistribución libre; hay que conservar el aviso de copyright de la fuente |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 12.2.1 | MIT | |
+| Avalonia.Fonts.Inter | 12.2.1 | MIT (paquete) · **SIL OFL 1.1** (tipografía Inter) | Redistribución libre; hay que conservar el aviso de copyright de la fuente |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | |
 | Microsoft.Extensions.DependencyInjection | 10.0.3 | MIT | |
 | PDFtoImage | 5.3.0 | MIT | Empaqueta binarios nativos de **PDFium** (BSD‑3‑Clause, Google/Chromium). Redistribución libre conservando el aviso |
@@ -47,7 +47,7 @@ La única que **impone condiciones de uso** es QuestPDF; está detallada al fina
 
 | Componente | Licencia | Cómo se usa |
 |---|---|---|
-| .NET 9 / ASP.NET Core | MIT | Runtime incluido en los paquetes autocontenidos |
+| .NET 10 / ASP.NET Core | MIT | Runtime incluido en los paquetes autocontenidos |
 | PostgreSQL 18 (mínimo 13) | PostgreSQL License | Se instala aparte en el servidor; **no** se redistribuye |
 | Inno Setup 6 | Modificada de Inno Setup (permite uso comercial gratuito) | Solo genera el `.exe`; no se distribuye con la aplicación |
 | appimagetool / `hdiutil` | LGPL / Apple | Solo empaquetado |
