@@ -1095,6 +1095,7 @@ quitar_cortafuegos() {
         hacer_callado sudo ufw delete allow proto tcp from "$SUBRED" to any port "$PUERTO"
         hacer_callado sudo ufw delete deny 5432/tcp
         hacer_callado sudo ufw delete allow proto tcp from "$SUBRED_ENTRENADORES" to any port "$PUERTO_ENTRENADORES"
+        hacer_callado sudo ufw delete allow proto udp from "$SUBRED_ENTRENADORES" to any port 53
         resultado "reglas de ufw quitadas"
         return
     fi
@@ -1106,6 +1107,8 @@ quitar_cortafuegos() {
             "rule family=ipv4 port port=5432 protocol=tcp drop"
         hacer_callado sudo firewall-cmd --permanent --remove-rich-rule \
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=$PUERTO_ENTRENADORES protocol=tcp accept"
+        hacer_callado sudo firewall-cmd --permanent --remove-rich-rule \
+            "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=53 protocol=udp accept"
         hacer_callado sudo firewall-cmd --reload
         resultado "reglas de firewalld quitadas"
         return
@@ -2392,7 +2395,9 @@ configurar_cortafuegos() {
         # aunque de fábrica ya escuche solo en localhost.
         sudo ufw deny 5432/tcp >/dev/null
         sudo ufw allow proto tcp from "$SUBRED_ENTRENADORES" to any port "$PUERTO_ENTRENADORES" >/dev/null
-        bien "ufw: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
+        # El DNS del servicio de entrenadores, para entrar por nombre (Servidor:NombreEntrenadores).
+        sudo ufw allow proto udp from "$SUBRED_ENTRENADORES" to any port 53 >/dev/null
+        bien "ufw: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
         return
     fi
 
@@ -2403,8 +2408,10 @@ configurar_cortafuegos() {
             "rule family=ipv4 port port=5432 protocol=tcp drop" >/dev/null
         sudo firewall-cmd --permanent --add-rich-rule \
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=$PUERTO_ENTRENADORES protocol=tcp accept" >/dev/null
+        sudo firewall-cmd --permanent --add-rich-rule \
+            "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=53 protocol=udp accept" >/dev/null
         sudo firewall-cmd --reload >/dev/null
-        bien "firewalld: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
+        bien "firewalld: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
         return
     fi
 

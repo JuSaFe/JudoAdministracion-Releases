@@ -858,7 +858,7 @@ if ($Deshacer) {
     # servidor.
     $reglas = @('JudoAdministracion-Api', 'JudoAdministracion-PostgreSQL-Bloqueado', 'JudoAdministracion-Entrenadores',
                 'JudoAdministracion-Ping', 'JudoAdministracion-Api-Programa',
-                'JudoAdministracion-Entrenadores-Programa')
+                'JudoAdministracion-Entrenadores-Programa', 'JudoAdministracion-Entrenadores-Dns')
     $quitadas = 0
     foreach ($nombreRegla in $reglas) {
         if (Get-NetFirewallRule -Name $nombreRegla -ErrorAction SilentlyContinue) {
@@ -2009,22 +2009,26 @@ else {
     foreach ($regla in @(
         @{ Nombre = 'JudoAdministracion-Api'
            Titulo = "JudoAdministracion API ($Puerto/tcp desde $subred)"
-           Puerto = $Puerto; Accion = 'Allow'; Remoto = $subred },
+           Puerto = $Puerto; Accion = 'Allow'; Remoto = $subred; Protocolo = 'TCP' },
         @{ Nombre = 'JudoAdministracion-PostgreSQL-Bloqueado'
            Titulo = 'JudoAdministracion PostgreSQL (5432/tcp bloqueado desde la red)'
-           Puerto = 5432;    Accion = 'Block'; Remoto = 'Any' },
+           Puerto = 5432;    Accion = 'Block'; Remoto = 'Any'; Protocolo = 'TCP' },
         # El servicio de entrenadores, que arranca la API y escucha en la segunda tarjeta, la del
         # router de los entrenadores (ver Servidor:UrlEntrenadores y la documentacion 04).
         @{ Nombre = 'JudoAdministracion-Entrenadores'
            Titulo = 'JudoAdministracion entrenadores (80/tcp desde 192.168.0.0/24)'
-           Puerto = 80;      Accion = 'Allow'; Remoto = '192.168.0.0/24' }))
+           Puerto = 80;      Accion = 'Allow'; Remoto = '192.168.0.0/24'; Protocolo = 'TCP' },
+        # Y su DNS, para entrar por nombre (entrenadores.com; ver Servidor:NombreEntrenadores).
+        @{ Nombre = 'JudoAdministracion-Entrenadores-Dns'
+           Titulo = 'JudoAdministracion entrenadores DNS (53/udp desde 192.168.0.0/24)'
+           Puerto = 53;      Accion = 'Allow'; Remoto = '192.168.0.0/24'; Protocolo = 'UDP' }))
     {
         Remove-NetFirewallRule -Name $regla.Nombre -ErrorAction SilentlyContinue
         New-NetFirewallRule -Name $regla.Nombre -DisplayName $regla.Titulo `
-            -Direction Inbound -Protocol TCP -LocalPort $regla.Puerto `
+            -Direction Inbound -Protocol $regla.Protocolo -LocalPort $regla.Puerto `
             -RemoteAddress $regla.Remoto -Action $regla.Accion -Profile Any | Out-Null
     }
-    Bien "cortafuegos: $Puerto/tcp abierto a $subred, 80/tcp a 192.168.0.0/24 (entrenadores), 5432/tcp cerrado desde la red"
+    Bien "cortafuegos: $Puerto/tcp abierto a $subred, 80/tcp y 53/udp a 192.168.0.0/24 (entrenadores), 5432/tcp cerrado desde la red"
 }
 
 # Que PostgreSQL no escuche en la red es la mitad importante del asunto, y no depende del
