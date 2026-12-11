@@ -145,9 +145,20 @@ function GuardarEstado ($adaptador) {
         if ($ruta) { $anterior.puerta = $ruta.NextHop }
     }
 
-    # Los DNS se guardan siempre: se pueden haber puesto a mano aunque la IP venga por DHCP.
-    $dns = Get-DnsClientServerAddress -InterfaceIndex $indice -AddressFamily IPv4 -ErrorAction SilentlyContinue
-    if ($dns) { $anterior.dns = @($dns.ServerAddresses) }
+    # Los DNS se guardan siempre: se pueden haber puesto a mano aunque la IP venga por DHCP. Pero
+    # solo los puestos a mano: Get-DnsClientServerAddress mezcla los que da el router, y guardarlos
+    # hacia que al deshacer se quedasen FIJOS los DNS de aquel router (en otra red, sin nombres).
+    # Con IP fija no hay router que los de, asi que ahi lo que hay son los puestos a mano; con DHCP
+    # los puestos a mano estan en el registro (NameServer), y vacio quiere decir los del router.
+    if ($anterior.metodo -eq "manual") {
+        $dns = Get-DnsClientServerAddress -InterfaceIndex $indice -AddressFamily IPv4 -ErrorAction SilentlyContinue
+        if ($dns) { $anterior.dns = @($dns.ServerAddresses) }
+    }
+    else {
+        $clave = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adaptador.InterfaceGuid)"
+        $fijos = (Get-ItemProperty -Path $clave -Name NameServer -ErrorAction SilentlyContinue).NameServer
+        if ($fijos) { $anterior.dns = @($fijos -split '[,\s]+' | Where-Object { $_ }) }
+    }
 
     if ($Simular) {
         Write-Host "   [simulado] guardaria en ${Estado}:" -ForegroundColor Yellow
@@ -383,6 +394,19 @@ if ($Ip.Substring(0, $Ip.LastIndexOf(".")) -ne $Red) {
 elseif ($ultimoOcteto -lt $primero -or $ultimoOcteto -gt $ultimo) {
     Aviso "$Ip queda fuera del rango de $Rol ($Red.$primero - $Red.$ultimo)"
     Aviso "revisa el plan de direcciones (doc 02, 1) antes de seguir"
+}
+
+# Que no la tenga ya OTRA tarjeta de este equipo: Windows no deja la misma direccion en dos, y
+# New-NetIPAddress solo diria "El objeto ya existe" a mitad de configurar, con la tarjeta ya sin IP.
+# Se mira tambien lo guardado (PersistentStore): una tarjeta desconectada, o un adaptador USB que no
+# esta enchufado, la conservan aunque ahora no se vea.
+$otras = @(@(Get-NetIPAddress -IPAddress $Ip -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue) +
+           @(Get-NetIPAddress -IPAddress $Ip -AddressFamily IPv4 -PolicyStore ActiveStore -ErrorAction SilentlyContinue) |
+         Where-Object { $_.InterfaceAlias -ne $adaptador.Name } |
+         ForEach-Object { $_.InterfaceAlias } | Sort-Object -Unique)
+if ($otras.Count -gt 0) {
+    Fallo ("$Ip ya la tiene la tarjeta '" + ($otras -join "', '") + "' de este equipo (aunque este desconectada). " +
+           "Configura esa tarjeta, o cambiale antes la direccion en la configuracion de red de Windows.")
 }
 
 if ($enLaRed -and (Responde $Ip)) {
