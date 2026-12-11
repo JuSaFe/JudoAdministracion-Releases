@@ -858,7 +858,8 @@ if ($Deshacer) {
     # servidor.
     $reglas = @('JudoAdministracion-Api', 'JudoAdministracion-PostgreSQL-Bloqueado', 'JudoAdministracion-Entrenadores',
                 'JudoAdministracion-Ping', 'JudoAdministracion-Api-Programa',
-                'JudoAdministracion-Entrenadores-Programa', 'JudoAdministracion-Entrenadores-Dns')
+                'JudoAdministracion-Entrenadores-Programa', 'JudoAdministracion-Entrenadores-Dns',
+                'JudoAdministracion-Pesaje', 'JudoAdministracion-Pesaje-Programa')
     $quitadas = 0
     foreach ($nombreRegla in $reglas) {
         if (Get-NetFirewallRule -Name $nombreRegla -ErrorAction SilentlyContinue) {
@@ -2021,14 +2022,20 @@ else {
         # Y su DNS, para entrar por nombre (entrenadores.com; ver Servidor:NombreEntrenadores).
         @{ Nombre = 'JudoAdministracion-Entrenadores-Dns'
            Titulo = 'JudoAdministracion entrenadores DNS (53/udp desde 192.168.0.0/24)'
-           Puerto = 53;      Accion = 'Allow'; Remoto = '192.168.0.0/24'; Protocolo = 'UDP' }))
+           Puerto = 53;      Accion = 'Allow'; Remoto = '192.168.0.0/24'; Protocolo = 'UDP' },
+        # La web de pesaje: otro hijo de la API, en la red de la competicion y en su propio puerto
+        # (ver Servidor:UrlPesaje y la documentacion 13). Desde que direcciones se abre lo limita el
+        # propio servicio (Servidor:RangoPesaje); aqui solo se le abre el puerto a la subred.
+        @{ Nombre = 'JudoAdministracion-Pesaje'
+           Titulo = "JudoAdministracion pesaje (8444/tcp desde $subred)"
+           Puerto = 8444;    Accion = 'Allow'; Remoto = $subred; Protocolo = 'TCP' }))
     {
         Remove-NetFirewallRule -Name $regla.Nombre -ErrorAction SilentlyContinue
         New-NetFirewallRule -Name $regla.Nombre -DisplayName $regla.Titulo `
             -Direction Inbound -Protocol $regla.Protocolo -LocalPort $regla.Puerto `
             -RemoteAddress $regla.Remoto -Action $regla.Accion -Profile Any | Out-Null
     }
-    Bien "cortafuegos: $Puerto/tcp abierto a $subred, 80/tcp y 53/udp a 192.168.0.0/24 (entrenadores), 5432/tcp cerrado desde la red"
+    Bien "cortafuegos: $Puerto/tcp y 8444/tcp (pesaje) abiertos a $subred, 80/tcp y 53/udp a 192.168.0.0/24 (entrenadores), 5432/tcp cerrado desde la red"
 }
 
 # Que PostgreSQL no escuche en la red es la mitad importante del asunto, y no depende del

@@ -27,7 +27,8 @@ Red: **192.168.2.0/24** · Máscara: **255.255.255.0** · Puerta de enlace: **19
 | `192.168.2.31` – `192.168.2.40` | 10 | **CARE (JudoReplay)** | Graban la cámara de su tatami y tienen el reproductor de los árbitros |
 | `192.168.2.41` – `192.168.2.45` | 5 | **Comisionados (JudoReplay)** | Ven el vídeo de todos los tatamis; se usan dos y quedan tres de reserva |
 | `192.168.2.46` – `192.168.2.50` | 5 | **Comentaristas (JudoReplay)** | Ven el directo de un tatami con su marcador, para grabarlo y comentarlo |
-| `192.168.2.51` – `192.168.2.99` | 49 | *Libre* | Ampliación futura |
+| `192.168.2.51` – `192.168.2.60` | 10 | **Pesaje** | Móviles, tabletas u ordenadores de la báscula: abren la web de pesaje, y solo ellos pueden |
+| `192.168.2.61` – `192.168.2.99` | 39 | *Libre* | Ampliación futura |
 | `192.168.2.100` – `192.168.2.199` | 100 | **Pool DHCP** | Dispositivos no planificados (ver §1.2) |
 | `192.168.2.200` – `192.168.2.254` | 55 | *Libre* | Pruebas y diagnóstico |
 
@@ -235,7 +236,23 @@ Misma configuración de red que los marcadores. Son de **solo lectura**: reciben
 combates por WebSocket desde el servidor y nunca escriben. Aquí el Wi-Fi es aceptable, porque una
 reconexión solo produce un parpadeo en la pantalla.
 
-### 2.5 JudoReplay: CARE (.31 a .40) y comisionados (.41 a .45)
+### 2.5 Pesaje — 192.168.2.51 a 192.168.2.60
+
+Los equipos con los que se anota el pesaje junto a la báscula: móviles, tabletas u ordenadores, hasta
+tres por pesaje (masculino y femenino) y cuatro de reserva. No llevan la aplicación: abren en el
+navegador la **web de pesaje**, `http://192.168.2.3:8444`, que es otro servicio del servidor (ver la
+[13](13-Pesaje-Web.md)).
+
+- La web **solo se abre desde este bloque**. Desde cualquier otra dirección de la red contesta
+  «Equipo no autorizado», así que el equipo tiene que tener la IP **fija** (en los ajustes de la wifi,
+  o con una reserva en el router) y no una del pool DHCP.
+- En iPhone y Android, desactivar la «dirección privada» de la wifi de la competición si la IP se
+  reserva en el router.
+- Suelen ir por **Wi-Fi** y lejos del router (el vestuario de la báscula). La web aguanta los cortes:
+  guarda los pesos en el equipo y los envía al recuperar la conexión.
+- Solo necesitan alcanzar el puerto **8444** del servidor. No usan el 8443.
+
+### 2.6 JudoReplay: CARE (.31 a .40) y comisionados (.41 a .45)
 
 El vídeo de los tatamis (ver `JudoReplay/Documentación/01-Plan.md`). Inician sesión en la API como
 el resto, con los roles `replay` (el CARE de un tatami) y `comisionado`, y la IP se pone desde la
@@ -260,6 +277,7 @@ pasar el vídeo de diez tatamis por el `.3` lo convertiría en el cuello de bote
 | Puerto | Protocolo | Servicio | Quién puede acceder |
 |---|---|---|---|
 | **8443** | TCP / HTTPS + WebSocket | API de JudoAdministración | `.5`–`.9`, `.11`–`.20`, `.21`–`.30`, `.31`–`.45` |
+| **8444** | TCP / HTTP | Web de pesaje (ver la 13) | Solo `.51`–`.60`: lo limita el propio servicio (`Servidor:RangoPesaje`); el cortafuegos lo abre a la subred |
 | **5432** | TCP | PostgreSQL | **Solo el propio servidor** (`127.0.0.1`) |
 | **80** en `192.168.0.3` | TCP / HTTP | Web de entrenadores (ver la 04) | Solo la red de entrenadores, `192.168.0.0/24` |
 | **53** en `192.168.0.3` | UDP / DNS | El nombre `entrenadores.com` (ver la 04, §2.4) | Solo la red de entrenadores, `192.168.0.0/24` |
@@ -287,14 +305,17 @@ switch.
   CARE           ──8443──▶│                              │
   .31 – .40        (WS)   │                              │
   Comisionados   ──8443──▶│                              │
-  .41 – .45        (WS)   └──────────────────────────────┘
+  .41 – .45        (WS)   │                              │
+                          │                              │
+  Pesaje         ──8444──▶│   Web de pesaje :8444        │
+  .51 – .60       (HTTP)  └──────────────────────────────┘
 
   Vídeo (JudoReplay):  CARE :8450  ──▶  comisionados y crono de su tatami (OBS)
 ```
 
 Con los datos, ningún dispositivo necesita hablar con otro: **todo ese tráfico es radial hacia el
 `.3`**. Si observas tráfico entre dos marcadores, algo está mal configurado. La única excepción es
-el vídeo de JudoReplay, que va directo del CARE a quien lo mira (§2.5).
+el vídeo de JudoReplay, que va directo del CARE a quien lo mira (§2.6).
 
 ### 3.3 Firewall del servidor
 
@@ -304,8 +325,10 @@ el vídeo de JudoReplay, que va directo del CARE a quien lo mira (§2.5).
 > macOS no hay regla que poner, porque filtra por aplicación y no por puerto. Con
 > `--sin-cortafuegos` (`-SinCortafuegos`) no lo toca.
 
-El criterio, para hacerlo a mano o para revisar lo que dejó: **8443 abierto solo a `192.168.2.0/24`,
-5432 cerrado a todo lo que no sea `localhost`**.
+El criterio, para hacerlo a mano o para revisar lo que dejó: **8443 y 8444 abiertos solo a
+`192.168.2.0/24`, 5432 cerrado a todo lo que no sea `localhost`**. El 8444 es la web de pesaje: el
+cortafuegos lo abre a toda la subred y es el propio servicio el que solo atiende al bloque
+`.51`–`.60`.
 
 **Windows**, en PowerShell como administrador:
 
@@ -313,6 +336,10 @@ El criterio, para hacerlo a mano o para revisar lo que dejó: **8443 abierto sol
 # Permitir la API únicamente desde la subred de la competición
 New-NetFirewallRule -DisplayName "JudoAdmin API" -Direction Inbound `
     -Protocol TCP -LocalPort 8443 -RemoteAddress 192.168.2.0/24 -Action Allow
+
+# Y la web de pesaje
+New-NetFirewallRule -DisplayName "JudoAdmin Pesaje" -Direction Inbound `
+    -Protocol TCP -LocalPort 8444 -RemoteAddress 192.168.2.0/24 -Action Allow
 
 # Bloquear explícitamente PostgreSQL desde la red (solo debe usarse en local)
 New-NetFirewallRule -DisplayName "PostgreSQL bloqueado en LAN" -Direction Inbound `
@@ -323,6 +350,7 @@ New-NetFirewallRule -DisplayName "PostgreSQL bloqueado en LAN" -Direction Inboun
 
 ```bash
 sudo ufw allow proto tcp from 192.168.2.0/24 to any port 8443
+sudo ufw allow proto tcp from 192.168.2.0/24 to any port 8444
 sudo ufw deny 5432/tcp
 ```
 
@@ -331,6 +359,8 @@ o con `firewalld`:
 ```bash
 sudo firewall-cmd --permanent --add-rich-rule \
     'rule family=ipv4 source address=192.168.2.0/24 port port=8443 protocol=tcp accept'
+sudo firewall-cmd --permanent --add-rich-rule \
+    'rule family=ipv4 source address=192.168.2.0/24 port port=8444 protocol=tcp accept'
 sudo firewall-cmd --permanent --add-rich-rule \
     'rule family=ipv4 port port=5432 protocol=tcp drop'
 sudo firewall-cmd --reload

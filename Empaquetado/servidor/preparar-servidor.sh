@@ -44,6 +44,10 @@ PUERTO=8443
 # entrenadores escucha ahí, en el 80 (ver Servidor:UrlEntrenadores y la documentación 04).
 SUBRED_ENTRENADORES="192.168.0.0/24"
 PUERTO_ENTRENADORES=80
+# La web de pesaje: otro hijo de la API, en la red de la competición y en su propio puerto (ver
+# Servidor:UrlPesaje y la documentación 13). Desde qué direcciones se abre lo limita el propio
+# servicio (Servidor:RangoPesaje); aquí solo se le abre el puerto a la subred.
+PUERTO_PESAJE=8444
 
 CLAVE_OWNER=""
 CLAVE_API=""
@@ -1096,6 +1100,7 @@ quitar_cortafuegos() {
         hacer_callado sudo ufw delete deny 5432/tcp
         hacer_callado sudo ufw delete allow proto tcp from "$SUBRED_ENTRENADORES" to any port "$PUERTO_ENTRENADORES"
         hacer_callado sudo ufw delete allow proto udp from "$SUBRED_ENTRENADORES" to any port 53
+        hacer_callado sudo ufw delete allow proto tcp from "$SUBRED" to any port "$PUERTO_PESAJE"
         resultado "reglas de ufw quitadas"
         return
     fi
@@ -1109,6 +1114,8 @@ quitar_cortafuegos() {
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=$PUERTO_ENTRENADORES protocol=tcp accept"
         hacer_callado sudo firewall-cmd --permanent --remove-rich-rule \
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=53 protocol=udp accept"
+        hacer_callado sudo firewall-cmd --permanent --remove-rich-rule \
+            "rule family=ipv4 source address=$SUBRED port port=$PUERTO_PESAJE protocol=tcp accept"
         hacer_callado sudo firewall-cmd --reload
         resultado "reglas de firewalld quitadas"
         return
@@ -2397,7 +2404,9 @@ configurar_cortafuegos() {
         sudo ufw allow proto tcp from "$SUBRED_ENTRENADORES" to any port "$PUERTO_ENTRENADORES" >/dev/null
         # El DNS del servicio de entrenadores, para entrar por nombre (Servidor:NombreEntrenadores).
         sudo ufw allow proto udp from "$SUBRED_ENTRENADORES" to any port 53 >/dev/null
-        bien "ufw: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
+        # La web de pesaje, por la red de la competición.
+        sudo ufw allow proto tcp from "$SUBRED" to any port "$PUERTO_PESAJE" >/dev/null
+        bien "ufw: $PUERTO/tcp y $PUERTO_PESAJE/tcp (pesaje) abiertos a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
         return
     fi
 
@@ -2410,8 +2419,10 @@ configurar_cortafuegos() {
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=$PUERTO_ENTRENADORES protocol=tcp accept" >/dev/null
         sudo firewall-cmd --permanent --add-rich-rule \
             "rule family=ipv4 source address=$SUBRED_ENTRENADORES port port=53 protocol=udp accept" >/dev/null
+        sudo firewall-cmd --permanent --add-rich-rule \
+            "rule family=ipv4 source address=$SUBRED port port=$PUERTO_PESAJE protocol=tcp accept" >/dev/null
         sudo firewall-cmd --reload >/dev/null
-        bien "firewalld: $PUERTO/tcp abierto a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
+        bien "firewalld: $PUERTO/tcp y $PUERTO_PESAJE/tcp (pesaje) abiertos a $SUBRED, $PUERTO_ENTRENADORES/tcp y 53/udp a $SUBRED_ENTRENADORES (entrenadores), 5432/tcp cerrado"
         return
     fi
 

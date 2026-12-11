@@ -43,6 +43,7 @@ Tres reglas que explican casi todo lo demás:
 |---|---|---|
 | Servicio (API) | `JudoAdministracion.Api` | Solo el servidor `192.168.2.3` |
 | Servicio de entrenadores | `JudoAdministracion.Entrenadores` | El servidor, en `192.168.0.3`. Lo arranca la API como proceso hijo (ver la [04](04-Acceso-Entrenadores.md)) |
+| Servicio de pesaje | `JudoAdministracion.Pesaje` | El servidor, en `192.168.2.3:8444`. También lo arranca la API como proceso hijo, y solo atiende a `.51`–`.60` (ver la [13](13-Pesaje-Web.md)) |
 | Aplicación de escritorio | `JudoAdministracion.csproj` (raíz) | Puestos `.5`–`.9` y el anfitrión |
 | Cliente HTTP + WebSocket | `JudoAdministracion.Client` | Dentro de la aplicación |
 | Modelos y contratos compartidos | `JudoAdministracion.Shared` | Dentro de los dos |
@@ -114,6 +115,7 @@ versión nueva. Lo demás sale del `appsettings.json` que trae el paquete.
 | `IpsAnfitrion` | Direcciones que cuentan como anfitrión además de la propia máquina (§3.3) | sí |
 | `InicializarBaseDeDatos` | §2.1 | sí |
 | `AccesoEntrenadores` · `UrlEntrenadores` · `UrlPublicaEntrenadores` | El servicio de entrenadores (guía 04, §7) | sí |
+| `AccesoPesaje` · `UrlPesaje` · `UrlPublicaPesaje` · `RangoPesaje` | La web de pesaje (guía 13, §9) | sí |
 | `SoloMigrar` | §2.1. Solo por variable de entorno, nunca en el archivo | no |
 
 **El archivo local se reescribe en cada actualización, no se copia.** Arrastrarlo tal cual tenía un
