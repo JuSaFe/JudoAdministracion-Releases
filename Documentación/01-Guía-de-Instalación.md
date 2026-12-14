@@ -1159,7 +1159,7 @@ propósito, igual que la configuración de red: es donde hay que poder entrar cu
 ```
 1. Empezar por el SERVIDOR. Los puestos no podrán entrar hasta estar en su misma versión.
 2. Rueda dentada ▸ Actualización ▸ Comprobar si hay una versión nueva.
-3. Leer las novedades. Es donde se dice si esta versión trae algo que haya que saber.
+3. Leer las novedades: lo que trae cada versión desde la instalada. La más reciente sale abierta y las anteriores, plegadas. Es donde se dice si algo cambia y hay que saberlo.
 4. Si la licencia lo pide (servidor de antes de la 1.0.0.57), cargarla; se aplica sola. ─▶ 7.4
 5. Actualizar ahora. Pedirá permisos de administrador UNA vez.
 6. Apuntar lo que enseña al terminar: la ruta de la copia de seguridad cifrada.
