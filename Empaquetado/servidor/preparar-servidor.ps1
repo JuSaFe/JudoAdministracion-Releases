@@ -895,7 +895,9 @@ if ($Deshacer) {
 
     $carpetas = @($Dir, "$Dir.anterior", "$Dir.nuevo",
                   (Join-Path $env:ProgramData "JudoAdministracion\Copias"),
-                  (Join-Path $env:ProgramData "JudoAdministracion\Assets"))
+                  (Join-Path $env:ProgramData "JudoAdministracion\Assets"),
+                  # El permiso del canal de YouTube (ver CuentaYouTube.cs)
+                  (Join-Path $env:ProgramData "JudoAdministracion\Servidor"))
 
     foreach ($carpeta in $carpetas) {
         if (-not (Test-Path $carpeta)) { Igual "no existe $carpeta"; continue }

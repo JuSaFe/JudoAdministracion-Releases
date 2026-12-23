@@ -1125,9 +1125,12 @@ quitar_cortafuegos() {
 }
 
 borrar_carpetas() {
+    # Las dos últimas guardan el permiso del canal de YouTube (ver CuentaYouTube.cs): en /opt si el
+    # servicio corre como root, y en la del usuario si corre como él (systemd).
     local carpeta
     for carpeta in "$DIR_SERVICIO" "$DIR_SERVICIO.anterior" "$DIR_SERVICIO.nuevo" \
-                   "/opt/judoadministracion-copias" "$CARPETA_ASSETS"
+                   "/opt/judoadministracion-copias" "$CARPETA_ASSETS" \
+                   "/opt/judoadministracion-datos" "$HOGAR/.local/share/JudoAdministracion/Servidor"
     do
         if [[ -d "$carpeta" ]]; then
             hacer sudo rm -rf "$carpeta"
