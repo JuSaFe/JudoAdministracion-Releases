@@ -1,0 +1,696 @@
+/* La web de los entrenadores, pensada para el iPhone 17: 402 x 874 puntos, Dynamic Island arriba y
+   barra de inicio abajo, iOS 26. Se parece a una app del sistema a propósito —listas agrupadas,
+   título grande, barra de pestañas flotante de cristal, los colores de iOS— para que no haya que
+   explicar nada: se usa como cualquier otra app del teléfono. En un iPad apaisado o un ordenador se
+   reparte en columnas, como iPadOS (ver «En horizontal» al final).
+
+   El tamaño de letra sigue el que tenga elegido el usuario en Ajustes > Pantalla y brillo (Dynamic
+   Type): -apple-system-body en la raíz, y todo lo demás en rem. En otros navegadores cae en 17 px,
+   que es el cuerpo de iOS. */
+
+:root {
+  --fondo: #f2f2f7;
+  --grupo: #ffffff;
+  --texto: #000000;
+  --secundario: rgba(60, 60, 67, .6);
+  --terciario: rgba(60, 60, 67, .3);
+  --separador: rgba(60, 60, 67, .18);
+  --relleno: rgba(118, 118, 128, .12);
+  --azul: #007aff;
+  --verde: #34c759;
+  --rojo: #ff3b30;
+  --naranja: #ff9500;
+  --naranja-fondo: rgba(255, 149, 0, .14);
+  --judogi-azul: #0a4fd6;
+  --cristal: rgba(255, 255, 255, .72);
+  --cristal-borde: rgba(0, 0, 0, .06);
+  --sombra-barra: 0 8px 30px rgba(0, 0, 0, .12);
+  --radio: 26px;
+  --radio-interior: 14px;
+  --barra: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #000000;
+    --grupo: #1c1c1e;
+    --texto: #ffffff;
+    --secundario: rgba(235, 235, 245, .6);
+    --terciario: rgba(235, 235, 245, .3);
+    --separador: rgba(84, 84, 88, .6);
+    --relleno: rgba(118, 118, 128, .24);
+    --azul: #0a84ff;
+    --verde: #30d158;
+    --rojo: #ff453a;
+    --naranja: #ff9f0a;
+    --naranja-fondo: rgba(255, 159, 10, .2);
+    --judogi-azul: #2f6bff;
+    --cristal: rgba(30, 30, 32, .72);
+    --cristal-borde: rgba(255, 255, 255, .08);
+    --sombra-barra: 0 8px 30px rgba(0, 0, 0, .5);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font: -apple-system-body;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports not (font: -apple-system-body) {
+  html { font-size: 17px; }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  touch-action: manipulation;
+  overscroll-behavior-y: none;
+}
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top) + 8px)
+    max(16px, env(safe-area-inset-right))
+    calc(env(safe-area-inset-bottom) + var(--barra) + 28px)
+    max(16px, env(safe-area-inset-left));
+}
+
+main.sin-barra { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+
+p { margin: 0; }
+
+.cargando, .aviso { text-align: center; color: var(--secundario); padding: 30vh 0 0; }
+
+/* ── Cabecera con título grande ──────────────────────────────────────────────────── */
+
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px 10px;
+}
+
+/* El título puede encogerse: sin esto, uno largo («Соревнования» en un móvil de 320 px) empuja el
+   botón de salir fuera de la pantalla. */
+.cabecera > div { min-width: 0; }
+
+.titulo-grande {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.titulo-evento { font-size: .88rem; color: var(--secundario); margin-top: 6px; }
+.titulo-quien { font-size: .88rem; font-weight: 600; margin-top: 2px; }
+
+.boton-texto {
+  flex: none;
+  appearance: none;
+  border: 0;
+  background: var(--relleno);
+  color: var(--azul);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+/* ── Grupos (listas agrupadas de iOS) ────────────────────────────────────────────── */
+
+.titulo-grupo {
+  font-size: .82rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: var(--secundario);
+  margin: 26px 20px 8px;
+}
+
+.grupo {
+  background: var(--grupo);
+  border-radius: var(--radio);
+  overflow: hidden;
+  margin: 0 0 12px;
+}
+
+.pie-grupo { font-size: .82rem; color: var(--secundario); margin: -4px 20px 12px; }
+
+.celda {
+  padding: 14px 18px;
+  position: relative;
+}
+
+.celda + .celda::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 0;
+  border-top: .5px solid var(--separador);
+}
+
+/* ── Reparto: los pesos de cada tatami ───────────────────────────────────────────── */
+
+.chips-pesos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bloque-reparto { margin-top: 12px; font-weight: 600; }
+.bloque-reparto + .chips-pesos { margin-top: 6px; }
+
+.chip-peso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--relleno);
+  font-weight: 600;
+  font-size: .95rem;
+  white-space: nowrap;
+}
+
+.chip-evento { font-size: .72rem; font-weight: 600; color: var(--secundario); }
+.chip-hoja {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--azul);
+  color: #ffffff;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+/* ── Filtros ─────────────────────────────────────────────────────────────────────── */
+
+.filtros { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 6px; }
+
+.buscador, .selector {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 12px;
+  background-color: var(--relleno);
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.0625rem; /* 17 px o más: iOS no hace zoom al tocar el campo */
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
+.buscador {
+  padding-left: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.8-4.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 18px;
+  background-position: 12px center;
+}
+
+.selector {
+  padding-right: 36px;
+  font-weight: 500;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 18px;
+  background-position: right 12px center;
+}
+
+.buscador::placeholder { color: var(--secundario); }
+
+/* ── Competidor ──────────────────────────────────────────────────────────────────── */
+
+.competidor .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.nombre { font-weight: 600; font-size: 1.0625rem; }
+.detalle { color: var(--secundario); font-size: .88rem; margin-top: 2px; }
+.tachado { text-decoration: line-through; }
+.puesto { font-weight: 700; white-space: nowrap; }
+
+/* La estrella de favorito, arriba a la derecha de cada competidor. Grande para el dedo: el área
+   táctil es de 44 px aunque el dibujo sea más pequeño. */
+.competidor .fila-derecha { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.estrella {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--terciario);
+  font-size: 1.5rem;
+  line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px -12px -12px 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.estrella.marcada { color: var(--naranja); }
+.grupo.favorito { box-shadow: inset 0 0 0 2px var(--naranja-fondo); }
+
+.proximo {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radio-interior);
+  background: var(--relleno);
+}
+
+.proximo.ya { background: var(--naranja-fondo); }
+
+.proximo .fila { align-items: center; }
+
+.tatami { font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.color.blanco { background: #ffffff; color: #000000; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.color.azul { background: var(--judogi-azul); color: #ffffff; }
+.color.mini { padding: 2px 7px; font-size: .7rem; letter-spacing: 0; margin-right: 6px; }
+
+.combate { margin-top: 6px; font-size: .94rem; }
+.contra { color: var(--secundario); }
+
+.cuando { margin-top: 8px; font-weight: 600; font-size: .94rem; }
+.proximo.ya .cuando { color: var(--naranja); }
+
+
+.enlace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 8px -18px -14px;
+  padding: 0 18px;
+  border-top: .5px solid var(--separador);
+  color: var(--azul);
+  text-decoration: none;
+  font-size: .94rem;
+}
+
+.enlace::after, .fila-enlace::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--terciario);
+  border-top: 2px solid var(--terciario);
+  transform: rotate(45deg);
+  flex: none;
+}
+
+/* ── Competición ─────────────────────────────────────────────────────────────────── */
+
+.progreso { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.porcentaje { font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+
+.barra-progreso {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--relleno);
+  overflow: hidden;
+  margin: 10px 0 14px;
+}
+
+.barra-progreso > div { height: 100%; width: 0; background: var(--verde); border-radius: 999px; }
+
+.cifras { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.cifras > div + div { border-left: .5px solid var(--separador); }
+.cifras b { display: block; font-size: 1.25rem; font-weight: 700; }
+.cifras span { color: var(--secundario); font-size: .76rem; }
+
+.lado { display: flex; align-items: center; margin-top: 6px; font-size: .94rem; }
+.lado .agrupacion { color: var(--secundario); }
+.etiqueta-combate { font-size: .82rem; color: var(--secundario); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-top: 12px; }
+
+/* ── Hojas ───────────────────────────────────────────────────────────────────────── */
+
+.fila-enlace {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.fila-enlace .detalle { margin: 0 0 0 auto; }
+
+/* ── Barra de pestañas flotante (cristal de iOS 26) ──────────────────────────────── */
+
+.pestanas {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+  transform: translateX(-50%);
+  width: min(400px, calc(100% - 32px));
+  height: var(--barra);
+  display: grid;
+  /* Tantas columnas como pestañas: son cuatro, y en un evento por equipos Encuentros ocupa el sitio de Reparto. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--cristal);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--sombra-barra), inset 0 0 0 .5px var(--cristal-borde);
+}
+
+.pestanas button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--secundario);
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pestanas button svg { width: 24px; height: 24px; }
+/* Con cuatro pestañas en un móvil de 360 px, «Competidores» o «Соревнования» no
+   caben en una línea: parten en dos, con guion si el idioma lo permite (por eso app.js pone el lang
+   del documento), en vez de cortarse con puntos suspensivos. Icono y dos líneas caben en la barra. */
+.pestanas button {
+  min-width: 0;
+  /* Poco relleno a los lados: con cuatro pestañas en un iPhone de 402 puntos, «Competidores» cabe
+     en una línea por un par de píxeles. */
+  padding: 0 2px;
+  text-align: center;
+  line-height: 1.1;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.pestanas button[aria-selected="true"] { color: var(--azul); background: var(--relleno); }
+
+/* ── Entrada y QR ────────────────────────────────────────────────────────────────── */
+
+.entrada { padding-top: 10vh; }
+
+/* El logo de los informes del evento (el suyo, el del equipo o el de la federación). Puede ser de
+   cualquier proporción: se encaja en su caja sin deformarlo. */
+.logo {
+  display: block;
+  max-width: 70%;
+  max-height: 110px;
+  width: auto;
+  height: auto;
+  margin: 0 auto 18px;
+  object-fit: contain;
+}
+
+.entrada .titulo-grande { text-align: center; font-size: 1.75rem; }
+.entrada .subtitulo { text-align: center; color: var(--secundario); margin: 8px 12px 26px; }
+
+.campo {
+  display: block;
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.0625rem;
+  min-height: 50px;
+  padding: 0 18px;
+}
+
+.campo::placeholder { color: var(--terciario); }
+.campo:focus { outline: none; }
+
+.grupo .campo + .campo { border-top: .5px solid var(--separador); }
+
+.boton {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 18px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--azul);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton:disabled { opacity: .5; }
+.boton:active { filter: brightness(.9); }
+
+.error { color: var(--rojo); font-size: .94rem; margin: 12px 20px 0; text-align: center; }
+.nota { color: var(--secundario); font-size: .82rem; margin: 16px 20px 0; text-align: center; }
+
+.contrasena {
+  font: 700 2.3rem/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: .06em;
+  text-align: center;
+  padding: 26px 8px;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.dato { display: flex; justify-content: space-between; gap: 12px; }
+.dato span:first-child { color: var(--secundario); }
+.dato span:last-child { font-weight: 600; }
+
+/* ── Estados ─────────────────────────────────────────────────────────────────────── */
+
+.vacio { color: var(--secundario); text-align: center; padding: 32px 16px; font-size: .94rem; }
+
+.pie { text-align: center; color: var(--secundario); font-size: .76rem; margin-top: 18px; }
+.pie .desconectado { color: var(--rojo); font-weight: 600; }
+
+/* El idioma de la web, discreto al final de cada pantalla (ver selectorIdioma en app.js). */
+.idioma {
+  display: block;
+  margin: 14px auto 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--relleno);
+  color: var(--secundario);
+  font: inherit;
+  font-size: .8rem;
+}
+
+/* ── Aviso flotante ──────────────────────────────────────────────────────────────── */
+
+.aviso-flotante {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--barra) + 20px);
+  transform: translate(-50%, 12px);
+  width: max-content;
+  max-width: min(360px, calc(100% - 32px));
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--cristal);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--sombra-barra), inset 0 0 0 .5px var(--cristal-borde);
+  color: var(--texto);
+  font-size: .94rem;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.aviso-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── Cartel de «prepárate» (ver avisarPreparados en app.js) ─────────────────────── */
+
+.cartel-preparado {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: calc(env(safe-area-inset-top) + 8px);
+  transform: translate(-50%, -12px);
+  width: min(380px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--naranja);
+  color: #fff;
+  font: inherit;
+  font-size: .94rem;
+  text-align: left;
+  box-shadow: var(--sombra-barra);
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.cartel-preparado.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.cartel-titulo { font-size: 1.0625rem; font-weight: 700; }
+.cartel-lista { display: flex; flex-direction: column; gap: 4px; }
+.cartel-cerrar { font-size: .76rem; opacity: .85; margin-top: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-flotante, .cartel-preparado { transition: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .aviso-flotante,
+  .pestanas { background: var(--grupo); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── Orden de equipo ─────────────────────────────────────────────────────────────── */
+
+.fila-boton {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+.detalle.pendiente { color: var(--naranja); font-weight: 600; }
+.detalle.entregado { color: var(--verde); font-weight: 600; }
+
+.fila-orden { display: flex; align-items: center; gap: 10px; }
+.fila-orden + .fila-orden { border-top: .5px solid var(--separador); }
+.puesto-orden { font-weight: 700; font-size: 1.25rem; min-width: 1.6em; text-align: center; }
+.nombre-orden { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.flecha {
+  flex: none;
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--relleno);
+  color: var(--azul);
+  font-size: 1rem;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.flecha:disabled { opacity: .35; }
+
+/* El peso del formulario, en su tamaño y sin las mayúsculas de las cabeceras de grupo («kg» no es
+   «KG»). La cabecera de cada agrupación va justo debajo. */
+.titulo-peso { font-size: 1.375rem; font-weight: 700; margin: 18px 4px -14px; }
+.nota-orden { margin-top: 4px; }
+
+/* ── En horizontal: iPad apaisado, ordenador ─────────────────────────────────────────
+
+   Desde 900 px de ancho la columna de móvil se queda corta y deja dos franjas vacías a los lados.
+   Entonces se hace como iPadOS: la barra de pestañas flota arriba, centrada, con el icono al lado del
+   texto; las tarjetas van en una rejilla de varias columnas (.rejilla, con los títulos de grupo a lo
+   ancho) y las listas que van una debajo de otra se ponen en columnas (.columnas: masculino y femenino
+   de las hojas, los dos equipos de una alineación). En el móvil, también tumbado (874 puntos), todo
+   sigue igual: estas clases no hacen nada fuera de aquí. */
+
+@media (min-width: 900px) {
+  :root { --barra: 50px; }
+
+  main {
+    max-width: 1280px;
+    padding:
+      calc(env(safe-area-inset-top) + var(--barra) + 26px)
+      max(32px, env(safe-area-inset-right))
+      calc(env(safe-area-inset-bottom) + 32px)
+      max(32px, env(safe-area-inset-left));
+  }
+
+  /* La entrada, la contraseña del QR y los avisos no tienen pestañas: una columna estrecha, centrada. */
+  main.sin-barra { max-width: 560px; padding-top: calc(env(safe-area-inset-top) + 8px); }
+
+  .pestanas {
+    top: calc(env(safe-area-inset-top) + 14px);
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    padding: 5px;
+  }
+
+  .pestanas button {
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 18px;
+    font-size: .88rem;
+    white-space: nowrap;
+  }
+
+  .pestanas button svg { width: 20px; height: 20px; flex: none; }
+
+  /* Con la barra arriba, el aviso baja al borde de la pantalla y el cartel de «prepárate» sale
+     debajo de la barra, no encima. */
+  .aviso-flotante { bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  .cartel-preparado { top: calc(env(safe-area-inset-top) + var(--barra) + 24px); }
+
+  /* Combos y buscador en una sola fila; un botón («Volver») conserva su tamaño. */
+  .filtros { flex-direction: row; align-items: center; }
+  .filtros > .selector, .filtros > .buscador { flex: 1 1 0; min-width: 0; }
+
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 14px 16px;
+  }
+
+  .rejilla > .titulo-grupo,
+  .rejilla > .vacio,
+  .rejilla > .pie-grupo { grid-column: 1 / -1; }
+
+  /* El hueco de la rejilla ya separa: los márgenes del título, más justos que en la lista. */
+  .rejilla > .titulo-grupo { margin: 16px 20px -4px; }
+  .rejilla > .titulo-grupo:first-child { margin-top: 26px; }
+
+  /* Las tarjetas de una fila miden lo mismo, y «Hoja del peso» queda abajo en todas. */
+  .rejilla > .grupo { margin: 0; display: flex; flex-direction: column; }
+  .rejilla > .grupo > .celda { flex: 1; display: flex; flex-direction: column; }
+  .rejilla .celda > .enlace { margin-top: auto; }
+  .rejilla .celda > :has(+ .enlace) { margin-bottom: 8px; }
+
+  /* La nota de debajo de una rejilla (la del reparto) no se pega a la última fila de tarjetas. */
+  .rejilla + .pie-grupo { margin-top: 12px; }
+
+  .columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 0 16px;
+    align-items: start;
+  }
+
+  .columnas > * { min-width: 0; }
+}

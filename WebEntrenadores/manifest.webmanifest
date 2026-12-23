@@ -1,0 +1,13 @@
+{
+  "name": "Entrenadores",
+  "short_name": "Entrenadores",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    { "src": "icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icono.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

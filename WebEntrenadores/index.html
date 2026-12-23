@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Pensada para el iPhone 17 (402 x 874 puntos, Dynamic Island): viewport-fit=cover para pintar
+       bajo la isla y la barra de inicio, y las zonas seguras se respetan en estilos.css. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Añadida a la pantalla de inicio se abre como una app, a pantalla completa. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Entrenadores">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Entrenadores</title>
+  <link rel="icon" href="icono.png" type="image/png">
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main id="app" aria-live="polite">
+    <p class="cargando">Cargando…</p>
+  </main>
+  <!-- Lo único escrito aquí: el resto de los textos los pide app.js en el idioma de quien la abre. -->
+  <noscript><p class="aviso">Esta página necesita JavaScript. · This page needs JavaScript.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

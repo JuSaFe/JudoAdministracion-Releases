@@ -1,0 +1,287 @@
+{
+  "version": "2026.12.23.1",
+  "programaMinimo": "1.0.0.116",
+  "nivelInternet": 1,
+  "archivos": [
+    {
+      "ruta": "app.js",
+      "sha256": "b8fc636fff0a43751a68b09382115c76d006f27748d41f21363807570dc6cd90",
+      "tamano": 59264
+    },
+    {
+      "ruta": "estilos.css",
+      "sha256": "1d6b422a24e94ca70248a1837dadb7e6f634a882b3008df01564e39ae795a14d",
+      "tamano": 22719
+    },
+    {
+      "ruta": "icono-180.png",
+      "sha256": "b633968afc2a3ebc4a5660945a02342d126d6aaa3d7c07058837c09077f6419d",
+      "tamano": 19895
+    },
+    {
+      "ruta": "icono.png",
+      "sha256": "796d25778754c0e5c50a78203de9dc2d0ff61d95bb4df9bee7d927e2df30ba77",
+      "tamano": 39005
+    },
+    {
+      "ruta": "index.html",
+      "sha256": "ed0eb32d15c242cddda2a4071842aef8063780f62e2c6f3b3815d4efc642fad1",
+      "tamano": 1611
+    },
+    {
+      "ruta": "manifest.webmanifest",
+      "sha256": "fbc20ab1e147c639dcd0813073ecafa4ccb6a00aecfd21645726d8a0bec92538",
+      "tamano": 346
+    },
+    {
+      "ruta": "textos/ar.json",
+      "sha256": "8c55d00586cbaae368c60fdd8e5d01317f90d79f6ea7717df2a266d433ec9b5a",
+      "tamano": 24051
+    },
+    {
+      "ruta": "textos/az.json",
+      "sha256": "76b2f48d2e482c16974c08c1c90c8a2b732769bfb59fff1ff33de1830d493b74",
+      "tamano": 13995
+    },
+    {
+      "ruta": "textos/bg.json",
+      "sha256": "a7ee8f4bbc520aa610320badddce7d880297ad23c753793407d4905531e192ef",
+      "tamano": 27585
+    },
+    {
+      "ruta": "textos/bn.json",
+      "sha256": "388824e5ddbe9b4d9be17fb4a24c621f8f87c4dc0d1f74f477719ba7aaeff51a",
+      "tamano": 27641
+    },
+    {
+      "ruta": "textos/ca.json",
+      "sha256": "e3c4db2a12eef0dda13cfc7cd72ccfc65f7f4bcec2d324c683695ed9f4d65307",
+      "tamano": 10678
+    },
+    {
+      "ruta": "textos/cs.json",
+      "sha256": "ae56bc8dc0b61ac2603b870ea5f9e423717711ff43a81096c7290e8d78585c4d",
+      "tamano": 12667
+    },
+    {
+      "ruta": "textos/da.json",
+      "sha256": "19522b3289f5dfd9a1834aee577efc654e79a4583782db2936c0a6529aebd9e8",
+      "tamano": 11033
+    },
+    {
+      "ruta": "textos/de.json",
+      "sha256": "76b7a51cdfd38f0e095aed10fef293d892c19ac34f28195c4a238b762fd5ec13",
+      "tamano": 11178
+    },
+    {
+      "ruta": "textos/el.json",
+      "sha256": "3bd74e37fa01d926465a00f3441af1273c1ec0bbe35b2b7d2fa765849b044ff0",
+      "tamano": 32064
+    },
+    {
+      "ruta": "textos/en.json",
+      "sha256": "edb86763ce495a907f7cc15602df152b21cedc50004dfaf11811f12858a8f692",
+      "tamano": 10311
+    },
+    {
+      "ruta": "textos/es.json",
+      "sha256": "9f23c5dccd1bcdd2472de0afc7150fd5f979dfe7d018b377addf72de88fce5bd",
+      "tamano": 10655
+    },
+    {
+      "ruta": "textos/fa.json",
+      "sha256": "cd6251a5c8c988296d8b1f7f03731b04ba64885e894be799a661f53569cbd9ce",
+      "tamano": 26634
+    },
+    {
+      "ruta": "textos/fi.json",
+      "sha256": "71490545bf2becd62f22915fa0d43bcb23ef53949a2fd15b3363661e0844e257",
+      "tamano": 11560
+    },
+    {
+      "ruta": "textos/fr.json",
+      "sha256": "0668b4a3fece628514b486f763febd84debb17c692f54dc58d07785c75aa9a73",
+      "tamano": 11889
+    },
+    {
+      "ruta": "textos/gu.json",
+      "sha256": "2a60cebf2c89388129f0c22e2e48d1b7fd1aa14ba8512fc525b42888cb4de431",
+      "tamano": 24651
+    },
+    {
+      "ruta": "textos/he.json",
+      "sha256": "34e6b93a3d93ff70d3766cfe4e9cdea97ec7dcdd2d6f0a5f0e8dd1c049ba243b",
+      "tamano": 22520
+    },
+    {
+      "ruta": "textos/hi.json",
+      "sha256": "e6bf2c74a4a853b3f14c28f3c71af21b2dc1d4e394eb460bc3379e3266dfde0f",
+      "tamano": 27110
+    },
+    {
+      "ruta": "textos/hr.json",
+      "sha256": "b07b367326c65a912e83ec2d00643369d32d91b3ca96c892f247295308f351e5",
+      "tamano": 10853
+    },
+    {
+      "ruta": "textos/hu.json",
+      "sha256": "0356e78b50b72629af3b1e5ad04998105f009d34ef8021c280aed5bc390098c7",
+      "tamano": 12559
+    },
+    {
+      "ruta": "textos/id.json",
+      "sha256": "57cdb1137f0409b8bf51603899b756101db3883fc109a7de14ae31132eb31fb6",
+      "tamano": 10357
+    },
+    {
+      "ruta": "textos/it.json",
+      "sha256": "04ba675bd2a100537842cf014217f7b9b96c9f11f80bb0856bcb99bdebeb856f",
+      "tamano": 10819
+    },
+    {
+      "ruta": "textos/ja.json",
+      "sha256": "5115f8c2029e70908b6572432ad331b78bb6d52fb8f9e77095ef9181d9b64d10",
+      "tamano": 16896
+    },
+    {
+      "ruta": "textos/ka.json",
+      "sha256": "b9b154b69b3f6f801b847b508898f7b90cf8bc1600300f9bb9e911e258b5804d",
+      "tamano": 29268
+    },
+    {
+      "ruta": "textos/kk.json",
+      "sha256": "dca60906eba1d6cb7fb37b45917c552bf1313fd8ba3cf84d5f4d5a56321d95a9",
+      "tamano": 29325
+    },
+    {
+      "ruta": "textos/kn.json",
+      "sha256": "87cc8b02c7a0278dfe98a9324a6c7737f22bdb930439222b0fd86a51d4448b23",
+      "tamano": 29231
+    },
+    {
+      "ruta": "textos/ko.json",
+      "sha256": "60fe17bdf15c35476574704d97d57077ea54ab5eafe2b4c75fbfe7ab1a32e061",
+      "tamano": 15678
+    },
+    {
+      "ruta": "textos/lt.json",
+      "sha256": "1ae26a0e197a86bf8e8cdffe1a35c264215e56049877dc48c30571c3db0aae45",
+      "tamano": 11580
+    },
+    {
+      "ruta": "textos/lv.json",
+      "sha256": "d512ed4beafef705de5633cc2d21f8fbe30a791bc3695d6cd23249111ed6b85c",
+      "tamano": 12131
+    },
+    {
+      "ruta": "textos/mn.json",
+      "sha256": "4931f8d9f689be1c513bb21b11032e5e20b03dde60755830a25859a08aecbc6f",
+      "tamano": 28100
+    },
+    {
+      "ruta": "textos/mr.json",
+      "sha256": "0e6ae965111eb4b1d48fd9343770505747b432467692b137ff1516af081d7a05",
+      "tamano": 27341
+    },
+    {
+      "ruta": "textos/ms.json",
+      "sha256": "9e275f3336e79dc5fb5a9171e7cdc2ed22af5210eb444166b564b1ae02fb2443",
+      "tamano": 10770
+    },
+    {
+      "ruta": "textos/nb.json",
+      "sha256": "786ff62dc0f8f02866a9e1a15ac448a5c2bb7d6abc97a317a7d32d3e69c245a0",
+      "tamano": 10629
+    },
+    {
+      "ruta": "textos/nl.json",
+      "sha256": "bf3cdd13b6ccd991ee75f088d15fe81a041973fd323607412187650bfcd7c943",
+      "tamano": 10803
+    },
+    {
+      "ruta": "textos/pl.json",
+      "sha256": "6aedfc10722763140eb62b1f336cb62a3c7ffcc8d956114a0403a98667d569f4",
+      "tamano": 11744
+    },
+    {
+      "ruta": "textos/pt-BR.json",
+      "sha256": "f1eb4c6eed9d67171c1443e1fdecdf28578ddd206aecdc9d59c699256c72739c",
+      "tamano": 11037
+    },
+    {
+      "ruta": "textos/pt.json",
+      "sha256": "275a4de2d9875fd213b8dc1a5b6e021be22c005f5d630251a34b8b74692d27df",
+      "tamano": 10914
+    },
+    {
+      "ruta": "textos/ro.json",
+      "sha256": "66c65a8b196a1826b2bc2ac90ed0bf9b9cb7ac22e7b2985eb3086fdfe488e802",
+      "tamano": 12205
+    },
+    {
+      "ruta": "textos/ru.json",
+      "sha256": "0984c1bb3a25b583912fe502085b4a6c24c9e60a585e19f66503d3159f390e60",
+      "tamano": 27348
+    },
+    {
+      "ruta": "textos/sk.json",
+      "sha256": "fbf55a489b9d4bf2d9dc9759f0da63b7ca688900ccc9703c189adbe1e0a93846",
+      "tamano": 12433
+    },
+    {
+      "ruta": "textos/sr.json",
+      "sha256": "3ab889feed8e847164607dce67affa37a419e504f299b03146a64a0e3eeffaa3",
+      "tamano": 27574
+    },
+    {
+      "ruta": "textos/sv.json",
+      "sha256": "d8136b3eaad764069f63db5d100e879b9e987f94c9ba09dcd3078d3ab7910561",
+      "tamano": 11481
+    },
+    {
+      "ruta": "textos/ta.json",
+      "sha256": "7380d95eb1d9f9c85ddc9b6cd461c41a62e95548a0cfbd566869e33acfa4d7e3",
+      "tamano": 32753
+    },
+    {
+      "ruta": "textos/te.json",
+      "sha256": "60d5e7cc6001f3f5c28408f299e14e1b9ade946112be02221c977c4898144519",
+      "tamano": 29421
+    },
+    {
+      "ruta": "textos/th.json",
+      "sha256": "233024e37952b0b62829cdb1f68c6e6ed6b4741696d521df076dde93deade90f",
+      "tamano": 27586
+    },
+    {
+      "ruta": "textos/tr.json",
+      "sha256": "31de54a648ee57f9b5cf570d9d66aa5a21a40f7db13124850e98ca6888fe09b7",
+      "tamano": 11849
+    },
+    {
+      "ruta": "textos/uk.json",
+      "sha256": "d8b5af620c619050828012993b01a0f585359c9e07cf44d85efb4a4e6b5b4d0e",
+      "tamano": 28825
+    },
+    {
+      "ruta": "textos/ur.json",
+      "sha256": "0a5a9546259399eb7ca3e6fcc9eff986b63b71e8241a1e83a2e5c0f6cbd284f2",
+      "tamano": 25491
+    },
+    {
+      "ruta": "textos/vi.json",
+      "sha256": "670cdd378ef776da34fa32162eae6f211e64dd6a77c742adff2204397b700572",
+      "tamano": 15267
+    },
+    {
+      "ruta": "textos/zh-Hant.json",
+      "sha256": "53a644efd691c720d06c5f9fcfd2f3801277c5db3d0a7ac8f058c85f37846df0",
+      "tamano": 13628
+    },
+    {
+      "ruta": "textos/zh.json",
+      "sha256": "182ce897dd1e082d43d01c56134114aa032f3e7fde1343d1dd12d901de7f3eb3",
+      "tamano": 13073
+    }
+  ]
+}
