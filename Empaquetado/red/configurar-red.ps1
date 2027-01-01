@@ -123,6 +123,51 @@ function ElegirInterfaz {
 
 # ── Estado anterior ───────────────────────────────────────────────────────────────────────────────
 
+# Sin direccion, o con una 169.254, se queda una tarjeta a medio configurar o sin cable.
+function PuedeSerLaPuesta ($direccion) {
+    return (-not $direccion) -or ($direccion -like "169.254.*") -or ($direccion -like "$Red.*")
+}
+
+# La tarjeta que se configuro antes y hay que devolver a como estaba porque ahora se elige otra: solo
+# se guarda una. Nada si no hay, o si alguien ya la ha cambiado a mano.
+function OtraQueDevolver ($adaptador) {
+    if (-not (Test-Path $Estado)) { return $null }
+    $guardado = Get-Content $Estado -Raw | ConvertFrom-Json
+    if ((-not $guardado.interfaz) -or ($guardado.interfaz -eq $adaptador.Name)) { return $null }
+
+    $otra = Get-NetAdapter -Name $guardado.interfaz -ErrorAction SilentlyContinue
+    if ($otra -and $otra.Status -eq "Up") {
+        $ahora = Get-NetIPAddress -InterfaceIndex $otra.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+                 Select-Object -First 1
+        if ($ahora -and -not (PuedeSerLaPuesta $ahora.IPAddress)) { return $null }
+    }
+    return $guardado
+}
+
+function DevolverOtra ($anterior) {
+    try {
+        if (Get-NetAdapter -Name $anterior.interfaz -ErrorAction SilentlyContinue) {
+            RestaurarEstado $anterior
+        }
+        else {
+            # Un adaptador USB que ya no esta: se le quita la direccion que Windows le recuerda.
+            Ejecutar "quitar la direccion guardada de '$($anterior.interfaz)', que no esta enchufado" {
+                foreach ($almacen in "PersistentStore", "ActiveStore") {
+                    Get-NetIPAddress -AddressFamily IPv4 -PolicyStore $almacen -ErrorAction SilentlyContinue |
+                        Where-Object { $_.InterfaceAlias -eq $anterior.interfaz } |
+                        Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
+                }
+                Remove-NetRoute -InterfaceAlias $anterior.interfaz -DestinationPrefix "0.0.0.0/0" `
+                    -Confirm:$false -ErrorAction SilentlyContinue
+                Set-NetIPInterface -InterfaceAlias $anterior.interfaz -AddressFamily IPv4 `
+                    -Dhcp Enabled -ErrorAction SilentlyContinue
+            }
+        }
+        Bien "interfaz '$($anterior.interfaz)' devuelta a $($anterior.metodo)"
+    }
+    catch { Aviso "no he podido devolver la interfaz '$($anterior.interfaz)': $_" }
+}
+
 function GuardarEstado ($adaptador) {
     $indice = $adaptador.ifIndex
     $ipv4   = Get-NetIPInterface -InterfaceIndex $indice -AddressFamily IPv4
@@ -158,6 +203,17 @@ function GuardarEstado ($adaptador) {
         $clave = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adaptador.InterfaceGuid)"
         $fijos = (Get-ItemProperty -Path $clave -Name NameServer -ErrorAction SilentlyContinue).NameServer
         if ($fijos) { $anterior.dns = @($fijos -split '[,\s]+' | Where-Object { $_ }) }
+    }
+
+    # Si ya se configuro antes y lo que tiene es lo que se le puso, lo bueno es lo que ya esta
+    # guardado: pisarlo haria que -Deshacer devolviera la direccion de la competicion.
+    if (Test-Path $Estado) {
+        $guardado = Get-Content $Estado -Raw | ConvertFrom-Json
+        if ($guardado.interfaz -eq $adaptador.Name -and $anterior.metodo -eq "manual" -and
+            (PuedeSerLaPuesta $anterior.ip)) {
+            Igual "ya estaba configurada: se conserva la configuracion anterior guardada ($($guardado.metodo))"
+            return
+        }
     }
 
     if ($Simular) {
@@ -196,7 +252,15 @@ function AplicarEstatica ($indice, $direccion) {
 }
 
 function RestaurarEstado ($anterior) {
-    $indice = $anterior.indice
+    # Por el nombre: lo que guarda la aplicacion no trae el indice, y Windows lo cambia al reiniciar.
+    # El indice guardado queda para cuando se le ha cambiado el nombre a la tarjeta.
+    $tarjeta = Get-NetAdapter -Name $anterior.interfaz -ErrorAction SilentlyContinue
+    if (-not $tarjeta -and $anterior.indice) {
+        $tarjeta = Get-NetAdapter -InterfaceIndex $anterior.indice -ErrorAction SilentlyContinue
+    }
+    if (-not $tarjeta) { throw "la tarjeta '$($anterior.interfaz)' no esta en este equipo; enchufala y vuelve a probar" }
+    $indice = $tarjeta.ifIndex
+
     if ($anterior.metodo -eq "manual" -and $anterior.ip) {
         Ejecutar "volver a la IP fija anterior $($anterior.ip)" {
             Set-NetIPInterface -InterfaceIndex $indice -Dhcp Disabled
@@ -256,6 +320,16 @@ function QuitarHosts {
     # Solo las lineas con nuestra marca; el resto del archivo no se toca.
     $lineas | Where-Object { $_ -notlike "*$MARCA*" } | Set-Content -Path $HOSTS -Encoding ASCII
     if (-not $Silencioso) { Bien "linea de $NombreServidor quitada de $HOSTS" }
+}
+
+# La aplicacion pone la direccion solo en una red Wi-Fi, no en la tarjeta, y este guion no sabe hacer
+# eso: deshacerlo desde aqui dejaria puesta la de esa red.
+if (Test-Path $Estado) {
+    $deLaApp = Get-Content $Estado -Raw | ConvertFrom-Json
+    if ($deLaApp.wifi) {
+        Fallo ("la red de este equipo se configuro desde la aplicacion, solo para la Wi-Fi '$($deLaApp.wifi)'. " +
+               "Deshazlo o cambialo alli: rueda del inicio de sesion, apartado de red.")
+    }
 }
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -400,9 +474,12 @@ elseif ($ultimoOcteto -lt $primero -or $ultimoOcteto -gt $ultimo) {
 # New-NetIPAddress solo diria "El objeto ya existe" a mitad de configurar, con la tarjeta ya sin IP.
 # Se mira tambien lo guardado (PersistentStore): una tarjeta desconectada, o un adaptador USB que no
 # esta enchufado, la conservan aunque ahora no se vea.
+# La que se va a devolver a como estaba no cuenta, salvo que esa direccion sea justo la que tenia.
+$devolver = OtraQueDevolver $adaptador
+$seLibera = if ($devolver -and -not ($devolver.metodo -eq "manual" -and $devolver.ip -eq $Ip)) { $devolver.interfaz } else { "" }
 $otras = @(@(Get-NetIPAddress -IPAddress $Ip -AddressFamily IPv4 -PolicyStore PersistentStore -ErrorAction SilentlyContinue) +
            @(Get-NetIPAddress -IPAddress $Ip -AddressFamily IPv4 -PolicyStore ActiveStore -ErrorAction SilentlyContinue) |
-         Where-Object { $_.InterfaceAlias -ne $adaptador.Name } |
+         Where-Object { $_.InterfaceAlias -ne $adaptador.Name -and $_.InterfaceAlias -ne $seLibera } |
          ForEach-Object { $_.InterfaceAlias } | Sort-Object -Unique)
 if ($otras.Count -gt 0) {
     Fallo ("$Ip ya la tiene la tarjeta '" + ($otras -join "', '") + "' de este equipo (aunque este desconectada). " +
@@ -426,6 +503,7 @@ Write-Host "     mascara           255.255.255.0"
 Write-Host "     puerta de enlace  $Puerta"
 Write-Host "     DNS               $Puerta, $DnsAlternativo"
 if (-not $SinHosts) { Write-Host "     hosts             $NombreServidor -> $IpServidor" }
+if ($devolver) { Write-Host "     ademas            '$($devolver.interfaz)' vuelve a como estaba ($($devolver.metodo) $($devolver.ip))" }
 Write-Host ""
 Aviso "se perdera la conexion un momento al aplicar los cambios"
 if (-not (Confirmar "Aplico esta configuracion?")) { Write-Host "   Cancelado."; exit 0 }
@@ -434,6 +512,7 @@ if (-not (Confirmar "Aplico esta configuracion?")) { Write-Host "   Cancelado.";
 
 Paso "5/6  Aplicando"
 
+if ($devolver) { DevolverOtra $devolver }
 GuardarEstado $adaptador
 AplicarEstatica $adaptador.ifIndex $Ip
 Bien "interfaz '$($adaptador.Name)' con IP fija $Ip"

@@ -188,6 +188,26 @@ que no siempre pueden poner cabeceras.
 
 ---
 
+### 2.4 Comprobar el estado de la competición
+
+**Combates > Comprobar estado** (desde la 1.0.0.118) no pregunta desde aquí a cada equipo: le pide a cada
+uno que se compruebe a sí mismo y conteste. Así se sabe lo que solo ve él, como si el crono llega a su CARE
+por el cable o si el comisionado recibe el vídeo de un tatami.
+
+1. `POST /api/comprobacion`: el servidor manda por el WebSocket de cada equipo un aviso con una clave
+   distinta para cada uno, y mira lo suyo (base de datos, disco, webs, envíos a internet).
+2. Cada equipo se comprueba, sin tocar lo que tiene en pantalla, y contesta en `POST /api/comprobacion/informes`.
+3. `GET /api/comprobacion/{id}` va dando lo que ha llegado. A los doce segundos, quien no haya contestado sale
+   como «No contesta»; una versión anterior a la 1.0.0.36 del Crono, la 1.0.0.30 de Combates o la 1.0.0.19 de
+   Replay no conoce el aviso y sale así.
+
+Los equipos mandan códigos y datos, nunca textos: los escribe Judo Administración en el idioma de quien mira
+(`TextosComprobacion`). El contrato es `Contratos/Comprobacion.cs`, igual en los cuatro repositorios. Nada se
+guarda en la base de datos.
+
+De una pantalla, un comisionado o un comentarista que no esté conectado no se dice nada, porque no se sabe
+cuántos tiene que haber. De un tatami sí: si le quedan combates por disputar, tiene que tener crono.
+
 ## 3. Quién puede hacer qué
 
 ### 3.1 Sesiones

@@ -39,6 +39,12 @@ web de entrenadores, nunca a la API de competición. El router de esa red repart
 como servidor DNS, para que los entrenadores entren escribiendo `entrenadores.com`. Está entera en la
 [04-Acceso-Entrenadores.md](04-Acceso-Entrenadores.md).
 
+**Y, si se quiere, una red mínima por tatami, la del vídeo**: un cable de red directo entre el CARE y el
+crono, para que el vídeo que va a OBS no pase por la Wi-Fi. En el tatami N, el crono es la `10.77.N.1` y el
+CARE la `10.77.N.2`, con máscara `255.255.255.0` y **sin puerta de enlace ni DNS**. Se pone en cada uno
+desde su propia aplicación (rueda dentada → Red y servidor → **Red de envío de vídeo**), no con los
+guiones, y no toca este plan: lo demás sigue por la `192.168.2.x`.
+
 ### 1.1 Por qué se deja libre la `.2`
 
 Muchos routers domésticos y de operador se asignan a sí mismos una segunda dirección, o la usan
@@ -104,7 +110,9 @@ automatizado, y de dos maneras que hacen lo mismo y son intercambiables.
 **En los equipos que llevan la aplicación**, desde ella misma: rueda dentada de la pantalla de inicio
 de sesión → **Red de la competición**. Ahí se elige la interfaz, el papel del equipo y su dirección, y
 hay un botón para deshacerlo al acabar. Ver la
-[01-Guía-de-Instalación.md](01-Guía-de-Instalación.md), §4.
+[01-Guía-de-Instalación.md](01-Guía-de-Instalación.md), §4. En el servidor, esa pantalla configura
+también su segunda interfaz, la de la red de los entrenadores (ver la
+[04](04-Acceso-Entrenadores.md), §2.1); el guion no.
 
 **En cualquier equipo, con o sin aplicación**, con el guion. Viene en la carpeta `judo-puestos` que
 `preparar-servidor` deja en el servidor y que se lleva a los puestos en un USB (guía 01, §4); en el
@@ -139,6 +147,23 @@ son intercambiables: se puede configurar con una y deshacer con la otra. El `--d
 configuración tal cual: si el equipo estaba en DHCP, vuelve a DHCP; si tenía su propia IP
 fija y sus propios DNS, se los repone. Y del archivo *hosts* quita **solo** las líneas que puso él,
 que van marcadas con `# JudoAdministracion`.
+
+Se puede aplicar las veces que haga falta: lo guardado es lo de antes de la **primera** vez y no se
+pisa mientras la interfaz siga con una dirección de la competición. Si alguien la cambia a mano entre
+medias, se guarda lo que haya puesto. Y como solo se guarda una interfaz, al aplicar en otra la
+primera vuelve antes a como estaba.
+
+**Por Wi-Fi, la dirección es solo de esa red, no de la tarjeta.** Así el portátil navega en su casa
+aunque nadie haya pulsado «Deshacer»:
+
+- **Windows:** la pantalla pregunta en qué Wi-Fi, y la dirección se guarda en el perfil de esa red, como
+  en *Configuración → Wi-Fi → (la red) → Asignación de IP*. Windows no documenta cómo hacerlo desde un
+  programa; está explicado en `Services/Red/WifiWindows.cs`. Si un Windows no lo permite, se pone en la
+  tarjeta. El guion `configurar-red.ps1` la pone siempre en la tarjeta, y no deshace lo que la aplicación
+  haya puesto en una Wi-Fi: avisa y hay que hacerlo desde la aplicación.
+- **Linux:** ya es así: NetworkManager guarda un perfil por cada Wi-Fi.
+- **macOS:** no se puede; la dirección va con la interfaz y vale para todas las Wi-Fi. En un Mac hay que
+  pulsar «Deshacer» al acabar.
 
 Esto es lo que permite montar la red el día antes y devolver los portátiles prestados como estaban al
 acabar, sin que nadie se lleve un equipo que ya no navega en su casa.
@@ -266,6 +291,8 @@ pasar el vídeo de diez tatamis por el `.3` lo convertiría en el cuello de bote
 
 - **Cable** para los comisionados y para los cronos que emitan con OBS, si se puede: es donde va el
   vídeo.
+- Con todo por Wi-Fi, un cable directo entre el CARE y el crono de cada tatami saca de ella el vídeo de
+  OBS (§1, red del vídeo).
 - El instalador de JudoReplay abre el **8450** en el cortafuegos de Windows, solo para la subred.
 
 ---

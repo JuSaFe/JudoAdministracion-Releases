@@ -219,6 +219,16 @@ guardar_estado() {
         dns="$(nmcli -g ipv4.dns        connection show "$INTERFAZ" | tr ',' ' ')"
     fi
 
+    # Si ya se configuró antes y lo que tiene es lo que se le puso, lo bueno es lo que ya está
+    # guardado: pisarlo haría que --deshacer devolviera la dirección de la competición.
+    if [[ -f "$ESTADO" ]]; then
+        leer_estado "$ESTADO"
+        if [[ "$est_interfaz" == "$INTERFAZ" && "$metodo" == "manual" ]] && puede_ser_la_puesta "$ip"; then
+            igual "ya estaba configurada: se conserva la configuración anterior guardada ($est_metodo)"
+            return
+        fi
+    fi
+
     if [[ $SIMULAR -eq 1 ]]; then
         echo "   ${AMARILLO}[simulado]${FIN} guardaría en $ESTADO:"
         echo "              interfaz=$INTERFAZ metodo=$metodo ip=$ip puerta=$puerta dns=$dns"
@@ -304,6 +314,25 @@ restaurar_estado() {
         fi
         ejecutar nmcli connection up "$interfaz"
     fi
+}
+
+# Sin dirección, o con una 169.254, se queda una interfaz a medio configurar o sin cable.
+puede_ser_la_puesta() { [[ -z "$1" || "$1" == 169.254.* || "$1" == "$RED".* ]]; }
+
+# ¿Se configuró antes OTRA interfaz? Solo se guarda una, así que hay que devolverla a como estaba
+# antes de guardar la nueva. Si alguien ya la ha cambiado a mano, no se toca. Deja lo leído en est_*.
+hay_que_devolver_otra() {
+    [[ -f "$ESTADO" ]] || return 1
+    leer_estado "$ESTADO"
+    [[ -n "$est_interfaz" && "$est_interfaz" != "$INTERFAZ" ]] || return 1
+
+    local ahora=""
+    if [[ "$SISTEMA" == "Darwin" ]]; then
+        ahora="$(networksetup -getinfo "$est_interfaz" 2>/dev/null | awk -F': ' '/^IP address: / {print $2; exit}' || true)"
+    else
+        ahora="$(nmcli -g IP4.ADDRESS connection show "$est_interfaz" 2>/dev/null || true)"
+    fi
+    puede_ser_la_puesta "$ahora"
 }
 
 # ── Archivo hosts ─────────────────────────────────────────────────────────────────────────────────
@@ -527,6 +556,11 @@ echo "     máscara           $MASCARA"
 echo "     puerta de enlace  $PUERTA"
 echo "     DNS               $PUERTA, $DNS_ALTERNATIVO"
 [[ $SIN_HOSTS -eq 0 ]] && echo "     hosts             $NOMBRE_SERVIDOR → $IP_SERVIDOR"
+DEVOLVER_OTRA=0
+if hay_que_devolver_otra; then
+    DEVOLVER_OTRA=1
+    echo "     además            '$est_interfaz' vuelve a como estaba ($est_metodo${est_ip:+, $est_ip})"
+fi
 echo
 aviso "se perderá la conexión un momento al aplicar los cambios"
 confirmar "¿Aplico esta configuración?" || { echo "   Cancelado."; exit 0; }
@@ -534,6 +568,16 @@ confirmar "¿Aplico esta configuración?" || { echo "   Cancelado."; exit 0; }
 # ── 5. Aplicar ────────────────────────────────────────────────────────────────────────────────────
 
 paso "5/6  Aplicando"
+
+if [[ $DEVOLVER_OTRA -eq 1 ]]; then
+    # Un error aquí no para lo demás: puede ser un adaptador USB que ya no está enchufado.
+    otra="$est_interfaz"
+    if restaurar_estado "$est_interfaz" "$est_metodo" "$est_ip" "$est_mascara" "$est_puerta" "$est_dns"; then
+        bien "interfaz '$otra' devuelta a $est_metodo"
+    else
+        aviso "no he podido devolver la interfaz '$otra' a como estaba"
+    fi
+fi
 
 guardar_estado
 aplicar_estatica
